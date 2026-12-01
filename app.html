@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>MokiArena — Grand Arena Manager</title>
+<title>Oath of Dominion — Guild Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@600;700;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet"/>
 <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
 <style>
@@ -93,6 +93,86 @@ body{background:var(--bg);color:var(--t);font-family:'Rajdhani',sans-serif;font-
 .class-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,45,58,.04)}
 .class-row:last-child{border:none}
 @media(max-width:768px){.sb{display:none}.sg{grid-template-columns:repeat(2,1fr)}}
+
+/* OATH OF DOMINION — guild hub visual system */
+:root{--bg:#100e20;--bg2:#17142c;--bg3:#1c1935;--bg4:#292449;--glass:rgba(29,26,55,.92);--glass2:rgba(21,18,42,.98);--red:#a27aff;--reddim:rgba(149,103,255,.11);--bh:rgba(168,137,255,.32);--gold:#f0c879;--golddim:rgba(240,200,121,.12);--fire:#f18cbb;--gn:#66e3bf;--gndim:rgba(102,227,191,.1);--cyan:#5de2ef;--pu:#c1a6ff;--pudim:rgba(193,166,255,.1);--t:#c9c3df;--td:#938cae;--tw:#f6f3ff;--b:rgba(196,179,255,.13);--r:12px}
+body{background:var(--bg);color:var(--t);font-family:'DM Sans','Rajdhani',sans-serif;font-size:14px}
+#app{background:radial-gradient(ellipse at 80% 0%,rgba(127,91,226,.12),transparent 42%),var(--bg)}
+.sb{width:252px;min-width:252px;background:rgba(20,18,40,.97);border-right:1px solid var(--b)}
+.sbl{padding:20px 17px;border-bottom:1px solid var(--b);gap:12px}
+.sbl img{width:43px;height:43px;border:1px solid rgba(184,155,255,.55);border-radius:13px;object-fit:cover}
+.slt{font-family:'Space Grotesk',sans-serif;font-size:13px;letter-spacing:.2px}
+.sls{font-size:8px;color:#b7a2ff;letter-spacing:1.8px}
+.nsc{font-size:9px;color:#8d86a8;letter-spacing:2px;padding:19px 18px 8px}
+.nav{padding:11px 17px;margin:2px 10px;border-radius:8px;gap:11px;font-size:13px;color:#aaa4c1}
+.nav:hover{background:rgba(149,103,255,.1);color:#fff}
+.nav.act{color:#d4c3ff;background:linear-gradient(90deg,rgba(149,103,255,.19),rgba(149,103,255,.045))}
+.nav.act::before{left:-10px;top:8px;bottom:8px;width:3px;border-radius:4px;background:#a27aff}
+.nb{font-size:8px;padding:3px 7px;border-radius:20px}
+.nblive{background:rgba(102,227,191,.14);color:#78e9c8}.nbnew{background:rgba(193,166,255,.17);color:#cbb7ff}.nbhot{background:rgba(241,140,187,.16);color:#f3a7cb}
+.sbf{padding:15px;border-color:var(--b)}
+.main{background:transparent}
+.topbar{height:68px;background:rgba(19,17,38,.91);border-bottom:1px solid var(--b);padding:0 26px}
+.tbt{font-family:'Space Grotesk',sans-serif;font-size:17px;letter-spacing:-.3px;color:#f6f3ff}
+.tbc{font-size:10px;color:#9690ad}
+.lp{padding:6px 11px;font-size:9px;border-radius:20px}
+.content{padding:25px 28px 50px;background:transparent}
+.card,.sc{border:1px solid var(--b);border-radius:13px;background:linear-gradient(145deg,rgba(35,31,65,.92),rgba(24,21,46,.95));box-shadow:0 12px 34px rgba(0,0,0,.12)}
+.card{margin-bottom:16px}
+.chd{padding:15px 18px;border-color:var(--b)}
+.ct{font-size:10px;color:#c3adff;letter-spacing:1.5px}
+.cbd{padding:17px 18px}
+.sg{gap:12px;margin-bottom:16px}
+.sc{padding:17px 18px}
+.sc.red::after{background:linear-gradient(90deg,#a27aff,transparent)}.sc.gold::after{background:linear-gradient(90deg,#f0c879,transparent)}.sc.fire::after{background:linear-gradient(90deg,#f18cbb,transparent)}.sc.gn::after{background:linear-gradient(90deg,#66e3bf,transparent)}
+.sl{font-size:9px;color:#9992b1;letter-spacing:1.5px}
+.sv{font-family:'Space Grotesk',sans-serif;font-size:25px}
+.sv.red{color:#c1a6ff}.sv.gold{color:#f0d28d}.sv.fire{color:#f2a5c6}.sv.gn{color:#77e7c5}
+.tbl{font-size:12px}
+.tbl th{font-size:9px;color:#948eaa;padding:10px 12px;border-color:var(--b)}
+.tbl td{padding:11px 12px;border-color:rgba(196,179,255,.07)}
+.tbl tr:hover td{background:rgba(149,103,255,.055)}
+.mn{font-size:13px}
+.btn{font-size:11px;border-radius:8px;padding:8px 13px}
+.btn-r{background:rgba(149,103,255,.11);color:#c5b0ff;border-color:rgba(149,103,255,.28)}
+.btn-r:hover{background:rgba(149,103,255,.2)}
+.btn-s{background:linear-gradient(115deg,#a27aff,#7650e9);border-color:#9a73f7}
+.btn-o{border-color:var(--b)}
+.pg{background:#312b4c;height:5px}.pf{background:linear-gradient(90deg,#9b75ff,#5de2ef)}
+.b2{font-size:8px;padding:4px 7px;border-radius:5px}
+.bw{background:rgba(102,227,191,.1);color:#75e7c5;border-color:rgba(102,227,191,.25)}
+.bl{background:rgba(149,103,255,.1);color:#c1a6ff;border-color:rgba(149,103,255,.25)}
+.bp{background:rgba(193,166,255,.12);color:#cdbbff;border-color:rgba(193,166,255,.25)}
+.bg{background:rgba(240,200,121,.1);color:#f0d28d;border-color:rgba(240,200,121,.25)}
+.bf{background:rgba(241,140,187,.1);color:#f2a5c6;border-color:rgba(241,140,187,.25)}
+.tabs{border-color:var(--b)}.tab{font-size:11px;padding:10px 16px}.tab.act{color:#c4afff;border-color:#a27aff}
+.inp{background:#17142c;border-color:var(--b);border-radius:8px;padding:10px 13px;font-size:13px}.inp:focus{border-color:#a27aff}
+.mc{background:rgba(31,28,58,.8);border-color:var(--b);border-radius:11px;padding:13px 15px}
+.mc:hover{border-color:rgba(168,137,255,.42);background:rgba(39,34,70,.9)}
+.prize-box{background:linear-gradient(120deg,rgba(240,200,121,.07),rgba(149,103,255,.08));border-color:rgba(240,200,121,.18);border-radius:13px;padding:20px}
+.aip{background:linear-gradient(135deg,rgba(193,166,255,.08),rgba(93,226,239,.04));border-color:rgba(193,166,255,.2);border-radius:13px}
+.aip-out{background:#17142c;border-color:var(--b);border-radius:10px}
+.modal{border-color:var(--b);border-radius:15px}.mtt{font-family:'Space Grotesk',sans-serif;color:#c1a6ff}
+.toast{border-radius:10px;border-left-color:#a27aff}
+@media(max-width:900px){.content{padding:19px 18px 40px}.sb{width:225px;min-width:225px}}
+@media(max-width:768px){
+#app{height:100dvh;display:flex;flex-direction:column}
+.sb{display:flex;width:100%;min-width:0;height:auto;min-height:58px;max-height:62px;flex-direction:row;align-items:center;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--b);flex-shrink:0}
+.sbl{padding:7px 12px;border:0;flex-shrink:0}.sbl img{width:34px;height:34px}.slt{font-size:11px}.sls{font-size:7px}
+.nsc,.sbf{display:none}
+.nav{flex:0 0 auto;padding:10px 12px;margin:0 2px;font-size:11px;gap:7px;white-space:nowrap}
+.nav.act::before{left:5px;right:5px;top:auto;bottom:0;width:auto;height:2px}
+.main{min-height:0;flex:1}
+.topbar{height:58px;padding:0 14px;flex-shrink:0}
+.tbt{font-size:14px}.tbc{font-size:8px}
+.content{padding:14px 12px 35px}
+.sg{gap:8px}.sc{padding:12px}.sv{font-size:19px}
+.card{margin-bottom:12px}.chd{padding:12px 13px}.cbd{padding:12px}
+.tbl{min-width:700px}
+.prize-box{padding:14px}
+}
+@media(max-width:420px){.sbl{padding:6px 9px}.sbl img{width:30px;height:30px}.slt{font-size:10px}.nav{font-size:10px;padding:10px 9px}.nav span:first-child{font-size:12px!important}.content{padding:11px 9px 30px}.sg{gap:7px}.sc{padding:10px}.sv{font-size:17px}.sl{font-size:8px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -102,7 +182,7 @@ body{background:var(--bg);color:var(--t);font-family:'Rajdhani',sans-serif;font-
 <div v-if="showW" class="ov" @click.self="showW=false"><div class="modal"><div class="mhd"><span class="mtt">⚡ Connect Wallet</span><span class="mx" @click="showW=false">✕</span></div><div class="mbd"><p style="font-size:11px;color:var(--td);margin-bottom:12px">Enter Ronin wallet to scan Mokis with full 5-stat breakdown.</p><input class="inp" style="width:100%" v-model="wInput" placeholder="0x... or ronin:..." @keyup.enter="connectW"/><button class="btn btn-s" style="width:100%;margin-top:10px" @click="connectW">⚡ Scan Wallet</button></div></div></div>
 
 <aside class="sb">
-  <div class="sbl"><img src="/mascot.jpg" alt="OoD" onerror="this.style.display='none'"/><div><div class="slt">MokiArena</div><div class="sls">Oath of Dominion</div></div></div>
+  <div class="sbl"><img src="https://raw.githubusercontent.com/zion10/mokiarena/oath-cozy-redesign/mokiarena-v2/mokiarena-v2_1/public/mascot.jpg" alt="OoD" onerror="this.style.display='none'"/><div><div class="slt">Oath of Dominion</div><div class="sls">Guild Hub · MokiArena</div></div></div>
   <div class="nsc">Navigation</div>
   <div v-for="n in navItems" :key="n.id" class="nav" :class="{act:page===n.id}" @click="page=n.id">
     <span style="font-size:14px;width:18px;text-align:center;flex-shrink:0">{{n.icon}}</span>{{n.label}}

@@ -1,57 +1,44 @@
 export const config = { runtime: 'edge' };
 
 export default async function handler(req) {
-  // CORS preflight
-  if (req.method === 'OPTIONS') {
-    return new Response(null, {
-      status: 204,
-      headers: {
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Headers': '*',
-        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-      },
-    });
+  const cors = {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Allow-Methods': 'GET, OPTIONS',
+  };
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+  if (req.method !== 'GET') return json({ error: 'Method not allowed' }, 405, cors);
+
+  const path = new URL(req.url).searchParams.get('path');
+  if (!path || !path.startsWith('/api/v1/')) {
+    return json({ error: 'Missing or invalid Grand Arena API path' }, 400, cors);
   }
 
-  const url = new URL(req.url);
-  const path = url.searchParams.get('path');
-
-  if (!path) {
-    return json({ error: 'Missing ?path= parameter', usage: '/api/ga?path=/api/v1/leaderboards/active' }, 400);
+  const key = process.env.GRAND_ARENA_API_KEY;
+  if (!key) {
+    return json({ error: 'Grand Arena feed is temporarily unavailable while its API credentials are being rotated.' }, 503, cors);
   }
 
-  let targetUrl;
-  const headers = { 'Accept': 'application/json' };
-
-  if (path.startsWith('__skymavis__')) {
-    // Sky Mavis Skynet NFT API
-    const smPath = path.replace('__skymavis__', '');
-    targetUrl = 'https://api-gateway.skymavis.com/skynet/ronin/web3/v2' + smPath;
-  } else {
-    // Grand Arena API
-    targetUrl = 'https://api.grandarena.gg' + path;
-    headers['x-api-key'] = 'ga_142f0d37df0d92a0b79939f7473e6108359b6962d0bfb4c0';
-  }
-
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 7000);
   try {
-    const r = await fetch(targetUrl, { headers });
-    const data = await r.text();
-    return new Response(data, {
-      status: r.status,
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*',
-        'Cache-Control': 'public, max-age=30',
-      },
+    const upstream = await fetch('https://api.grandarena.gg' + path, {
+      headers: { Accept: 'application/json', 'x-api-key': key },
+      signal: controller.signal,
     });
-  } catch (e) {
-    return json({ error: e.message }, 502);
+    const body = await upstream.text();
+    return new Response(body, {
+      status: upstream.status,
+      headers: { ...cors, 'Content-Type': upstream.headers.get('content-type') || 'application/json', 'Cache-Control': 'no-store' },
+    });
+  } catch (error) {
+    const timeout = error?.name === 'AbortError';
+    return json({ error: timeout ? 'Grand Arena API timed out. Try again later.' : 'Grand Arena API is temporarily unreachable.' }, timeout ? 504 : 502, cors);
+  } finally {
+    clearTimeout(timer);
   }
 }
 
-function json(obj, status = 200) {
-  return new Response(JSON.stringify(obj), {
-    status,
-    headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
-  });
+function json(value, status, cors) {
+  return new Response(JSON.stringify(value), { status, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 }

@@ -71,24 +71,61 @@ if(canvas&&host){
  const cyan=new THREE.PointLight(0x27dfff,22,14);cyan.position.set(-5,1,3);scene.add(cyan);
  const world=new THREE.Group();scene.add(world);
  const mat=(color,rough=.8,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
- const rock=mat(0x30284c),grass=mat(0x244d54),grass2=mat(0x39716a),gold=mat(0xd9ad67,.4,.55),stone=mat(0x777b9a),dark=mat(0x151a32);
+ const stone=mat(0x555b78,.9),stoneLight=mat(0x8588a6,.82),stoneDark=mat(0x252b46,.95),roofMat=mat(0x263c70,.5,.35),gold=mat(0xcaa46a,.42,.58),soil=mat(0x342c4a,.98),moss=mat(0x2b655b,.95),leaf=mat(0x367d70,.9);
+ const glow=new THREE.MeshStandardMaterial({color:0x75eaff,emissive:0x159fd8,emissiveIntensity:2.1,roughness:.28});
+ const violetGlow=new THREE.MeshStandardMaterial({color:0xb78aff,emissive:0x7135ff,emissiveIntensity:1.8,roughness:.3});
+ const world=new THREE.Group();scene.add(world);
  const island=new THREE.Group();world.add(island);
- const top=new THREE.Mesh(new THREE.CylinderGeometry(3.15,2.25,.75,9,1),grass);top.position.y=-.25;top.rotation.y=.15;island.add(top);
- const under=new THREE.Mesh(new THREE.ConeGeometry(2.55,3.25,9,2),rock);under.position.y=-2.05;under.rotation.y=.2;island.add(under);
- const crown=new THREE.Mesh(new THREE.CylinderGeometry(2.9,3.1,.22,9),grass2);crown.position.y=.17;island.add(crown);
- for(let i=0;i<11;i++){const a=i*Math.PI*2/11,r=2.3+(i%3)*.22;const b=new THREE.Mesh(new THREE.DodecahedronGeometry(.42+(i%3)*.13,0),rock);b.position.set(Math.cos(a)*r,-.45-(i%2)*.42,Math.sin(a)*r);b.rotation.set(a,.4,a*.5);island.add(b)}
- const tower=new THREE.Group();island.add(tower);
- const base=new THREE.Mesh(new THREE.BoxGeometry(1.35,1.25,1.1),stone);base.position.y=.82;tower.add(base);
- const keep=new THREE.Mesh(new THREE.BoxGeometry(.78,1.5,.78),dark);keep.position.set(0,1.95,0);tower.add(keep);
- for(const [x,z] of [[-.62,-.5],[.62,-.5],[-.62,.5],[.62,.5]]){const t=new THREE.Mesh(new THREE.CylinderGeometry(.18,.23,.95,7),stone);t.position.set(x,1.9,z);tower.add(t);const cap=new THREE.Mesh(new THREE.ConeGeometry(.24,.5,7),gold);cap.position.set(x,2.62,z);tower.add(cap)}
- const roof=new THREE.Mesh(new THREE.ConeGeometry(.7,.75,4),gold);roof.position.y=3.05;roof.rotation.y=Math.PI/4;tower.add(roof);
- const crystalMat=new THREE.MeshStandardMaterial({color:0x5deaff,emissive:0x178aff,emissiveIntensity:2.8,roughness:.22});
- for(let i=0;i<5;i++){const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.22+(i%2)*.12),crystalMat);crystal.position.set(Math.cos(i*1.25)*2.5,.25+Math.sin(i*2)*.28,Math.sin(i*1.25)*2.5);island.add(crystal)}
- const treeMat=mat(0x285d5b),trunk=mat(0x71533e);
- for(let i=0;i<8;i++){const a=i*2.4,r=1.5+(i%3)*.3,x=Math.cos(a)*r,z=Math.sin(a)*r;const stem=new THREE.Mesh(new THREE.CylinderGeometry(.055,.09,.65,5),trunk);stem.position.set(x,.55,z);island.add(stem);const crownTree=new THREE.Mesh(new THREE.IcosahedronGeometry(.38+(i%2)*.12,1),treeMat);crownTree.position.set(x,.98,z);island.add(crownTree)}
- const ringMat=new THREE.MeshBasicMaterial({color:0x45dcff,transparent:true,opacity:.52});
- const ring=new THREE.Mesh(new THREE.TorusGeometry(4.05,.012,8,120),ringMat);ring.rotation.x=Math.PI/2.7;ring.position.y=-.1;island.add(ring);
- const moon=new THREE.Mesh(new THREE.TorusGeometry(4.65,.009,6,120),new THREE.MeshBasicMaterial({color:0xb26cff,transparent:true,opacity:.48}));moon.rotation.set(1.25,.3,.25);island.add(moon);
+ // A broad, stratified floating landform rather than a simple cone.
+ const land=new THREE.Mesh(new THREE.DodecahedronGeometry(3.25,2),soil);land.scale.set(1.18,.58,.92);land.position.y=-.68;land.rotation.y=.18;island.add(land);
+ const shelf=new THREE.Mesh(new THREE.CylinderGeometry(3.35,3.02,.42,12,1),stoneDark);shelf.position.y=-.22;shelf.rotation.y=.12;island.add(shelf);
+ const turf=new THREE.Mesh(new THREE.CylinderGeometry(3.22,3.34,.22,12,1),moss);turf.position.y=.08;turf.rotation.y=.12;island.add(turf);
+ for(let i=0;i<16;i++){const a=i*Math.PI*2/16,r=2.65+(i%3)*.2;const crag=new THREE.Mesh(new THREE.DodecahedronGeometry(.34+(i%4)*.1,1),i%3===0?stoneLight:stone);crag.position.set(Math.cos(a)*r,-.58-(i%3)*.18,Math.sin(a)*r);crag.rotation.set(a*.4,a,a*.7);crag.scale.set(1.15,.8,1);island.add(crag)}
+ // Main citadel: rounded keep, buttresses, a ring wall and a proper roofline.
+ const keep=new THREE.Group();island.add(keep);
+ const keepBase=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.38,1.52,12),stone);keepBase.position.y=.91;keep.add(keepBase);
+ const keepUpper=new THREE.Mesh(new THREE.CylinderGeometry(.98,1.12,1.1,12),stoneLight);keepUpper.position.y=2.18;keep.add(keepUpper);
+ const roof=new THREE.Mesh(new THREE.ConeGeometry(1.25,1.12,12),roofMat);roof.position.y=3.28;roof.rotation.y=Math.PI/12;keep.add(roof);
+ const finial=new THREE.Mesh(new THREE.SphereGeometry(.12,12,8),gold);finial.position.y=3.88;keep.add(finial);
+ for(let i=0;i<12;i++){const a=i*Math.PI/6;const buttress=new THREE.Mesh(new THREE.BoxGeometry(.2,1.18,.3),stoneDark);buttress.position.set(Math.cos(a)*1.12,.91,Math.sin(a)*1.12);buttress.rotation.y=-a;keep.add(buttress)}
+ // Tall corner towers with tapered roofs and luminous vertical windows.
+ function addTower(x,z,h=2.35,scale=1){
+  const t=new THREE.Group();t.position.set(x,0,z);t.scale.setScalar(scale);island.add(t);
+  const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.34,.43,h,10),stoneLight);shaft.position.y=.38+h/2;t.add(shaft);
+  const belt=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.12,10),gold);belt.position.y=.42+h*.72;t.add(belt);
+  const cap=new THREE.Mesh(new THREE.ConeGeometry(.48,.92,10),roofMat);cap.position.y=.42+h+.43;t.add(cap);
+  const tip=new THREE.Mesh(new THREE.SphereGeometry(.065,8,6),glow);tip.position.y=.42+h+.91;t.add(tip);
+  for(let j=0;j<3;j++){const win=new THREE.Mesh(new THREE.BoxGeometry(.07,.42,.035),glow);win.position.set(0,.55+j*.52,.345);t.add(win)}
+  return t;
+ }
+ addTower(-1.48,-.88,2.15,.92);addTower(1.48,-.88,2.15,.92);addTower(-1.48,1.02,1.82,.82);addTower(1.48,1.02,1.82,.82);
+ // Entrance arch, portcullis and a stone approach bridge.
+ const gate=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.8,12),stoneDark);gate.position.set(0,.55,1.28);gate.rotation.x=Math.PI/2;keep.add(gate);
+ const arch=new THREE.Mesh(new THREE.TorusGeometry(.34,.085,10,24,Math.PI),gold);arch.position.set(0,1.06,1.3);arch.rotation.z=Math.PI;keep.add(arch);
+ const door=new THREE.Mesh(new THREE.BoxGeometry(.43,.62,.07),stoneDark);door.position.set(0,.48,1.34);keep.add(door);
+ for(let i=0;i<5;i++){const step=new THREE.Mesh(new THREE.BoxGeometry(.85-i*.1,.12,.32),stoneLight);step.position.set(0,.18-i*.12,1.55+i*.25);island.add(step)}
+ // Encircling battlement wall and merlons.
+ const wall=new THREE.Mesh(new THREE.CylinderGeometry(2.05,2.05,.68,16,1,true,0,Math.PI*1.82),stone);wall.position.y=.47;wall.rotation.y=.15;island.add(wall);
+ for(let i=0;i<16;i++){const a=i*Math.PI/8;const merlon=new THREE.Mesh(new THREE.BoxGeometry(.2,.28,.24),stoneLight);merlon.position.set(Math.cos(a)*2.03,.94,Math.sin(a)*2.03);merlon.rotation.y=-a;island.add(merlon)}
+ // Trees, lanterns, crystals and tiny outcrops give the island scale.
+ const trunk=mat(0x76543f),lanternMat=new THREE.MeshBasicMaterial({color:0x8beeff});
+ for(let i=0;i<13;i++){const a=i*2.399,r=2.25+(i%3)*.22,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.abs(x)<1.45&&Math.abs(z)<1.25)continue;
+  const stem=new THREE.Mesh(new THREE.CylinderGeometry(.045,.075,.55,6),trunk);stem.position.set(x,.36,z);island.add(stem);
+  const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.32+(i%3)*.07,1),i%2?leaf:moss);crown.position.set(x,.76,z);crown.scale.y=1.22;island.add(crown);
+ }
+ for(let i=0;i<7;i++){const a=i*2.4,r=2.55;const c=new THREE.Mesh(new THREE.OctahedronGeometry(.18+(i%2)*.1),i%2?glow:violetGlow);c.position.set(Math.cos(a)*r,.42,Math.sin(a)*r);c.rotation.z=.18;island.add(c)}
+ for(let i=0;i<5;i++){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.55,6),gold);const a=i*1.25;pole.position.set(Math.cos(a)*1.95,.7,Math.sin(a)*1.95);island.add(pole);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),lanternMat);lamp.position.set(pole.position.x,1.02,pole.position.z);island.add(lamp)}
+ // Glowing waterfalls fall from the island's underside.
+ for(let i=0;i<5;i++){const a=i*1.18+.35,r=2.3;const fall=new THREE.Mesh(new THREE.CylinderGeometry(.025,.12,1.7,7,1,true),new THREE.MeshBasicMaterial({color:0x42cfff,transparent:true,opacity:.48}));fall.position.set(Math.cos(a)*r,-1.65,Math.sin(a)*r);fall.rotation.z=(i%2?-.12:.12);island.add(fall)}
+ // A few distant floating isles create depth and a sense of a larger world.
+ for(let i=0;i<3;i++){const isle=new THREE.Group();world.add(isle);const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.9+i*.18,1),stoneDark);rock.scale.set(1.45,.58,1);isle.add(rock);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.95+i*.12,1.05+i*.12,.16,9),moss);cap.position.y=.35;isle.add(cap);const spire=new THREE.Mesh(new THREE.ConeGeometry(.18,.65,7),roofMat);spire.position.set(.1,.72,0);isle.add(spire);isle.position.set((i-1)*3.15,1.15+(i%2)*1.05,-2.8-i*.25);isle.scale.setScalar(.7+i*.08)}
+ // Fine orbital filaments, kept subtle so the architecture remains the hero.
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(4.05,.009,6,140),new THREE.MeshBasicMaterial({color:0x55dfff,transparent:true,opacity:.38}));ring.rotation.x=Math.PI/2.8;ring.position.y=-.12;island.add(ring);
+ const moon=new THREE.Mesh(new THREE.TorusGeometry(4.55,.008,6,140),new THREE.MeshBasicMaterial({color:0xb26cff,transparent:true,opacity:.28}));moon.rotation.set(1.25,.3,.25);island.add(moon);
+ island.position.set(.9,-.1,0);world.rotation.y=-.12;
+ let targetX=0,targetY=0,frame=0;
+ host.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const r=host.getBoundingClientRect();targetX=((e.clientX-r.left)/r.width-.5)*.42;targetY=((e.clientY-r.top)/r.height-.5)*.2});
+ host.addEventListener('pointerleave',()=>{targetX=0;targetY=0});
  const stars=new THREE.Group();scene.add(stars);for(let i=0;i<95;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(.018+Math.random()*.028,5,5),new THREE.MeshBasicMaterial({color:i%4===0?0x8beaff:0xc8baff,transparent:true,opacity:.4+Math.random()*.6}));s.position.set((Math.random()-.5)*17,(Math.random()-.5)*9-0.2,(Math.random()-.5)*9-3);stars.add(s)}
  for(let i=0;i<4;i++){const shard=new THREE.Mesh(new THREE.OctahedronGeometry(.18+Math.random()*.17),crystalMat);shard.position.set((Math.random()-.5)*8,-1-Math.random()*2,(Math.random()-.5)*4);world.add(shard);shard.userData.phase=Math.random()*6}
  island.position.set(.9,-.1,0);world.rotation.y=-.12;

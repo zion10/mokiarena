@@ -1,46 +1,46 @@
-export const config = { runtime: 'edge' };
+export const config = { runtime: 'nodejs' };
 
-const SEASON_BRIEF = `FABLEBORNE SEASON 6 — checked 2 December 2026
-Season 6 launched on 30 November 2026.
-The new season introduces Reaper, a new legendary hero, and Arena, an enhanced PvE Survival mode.
-The developer's 30 November update changed the competitive structure to solo-player competition. Guild competition is not part of Season 6 while the guild system is being redesigned.
-The developer announced three premium events. Always verify current entry costs, event rules, eligibility and prize details in the official Fableborne app before entering.
-Oath of Dominion can still coordinate practice, share builds and support members, but must not imply that an official guild leaderboard is running this season.`;
+const BRIEF = `FABLEBORNE SEASON 6 — status checked 2 December 2026
 
-export default async function handler(req) {
-  const cors = {
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Headers': 'Content-Type',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  };
-  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
-  if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405, cors);
+LAUNCH STATUS
+The original November 30 launch was delayed. Fableborne's latest official update says servers are expected to open tomorrow, December 3, 2026. Check the official game client for confirmation before scheduling guild activity.
 
-  let body;
-  try { body = await req.json(); } catch { return json({ error: 'Send a JSON body.' }, 400, cors); }
-  const question = String(body.question || body.prompt || '').trim();
-  if (!question) return json({ error: 'Add a question about Season 6.' }, 400, cors);
+COMPETITIVE FORMAT
+Season 6 is focused on individual player competition for $POWER rewards. Guild competition has been removed for this season while the guild system is redesigned. Do not advertise a Season 6 guild leaderboard or guild prize pool.
 
-  const q = question.toLowerCase();
-  let response = SEASON_BRIEF;
-  if (q.includes('reaper') || q.includes('hero')) {
-    response += '\n\nHERO PREPARATION\nTest Reaper in lower-risk runs first, record ability timing and survivability, then compare the build against your usual hero. Do not assume a single community build is optimal for every encounter.';
-  } else if (q.includes('arena') || q.includes('survival')) {
-    response += '\n\nARENA PREPARATION\nTreat each run as a progression test: record the stage reached, enemy types, damage taken and the point where the run becomes unsafe. Improve one variable at a time and compare repeat runs.';
-  } else if (q.includes('guild') || q.includes('team')) {
-    response += '\n\nGUILD PLAN\nSeason 6 is solo-competition focused, not guild-ranked. Use the guild for practice groups, build reviews, route notes and accountability. Avoid promising guild rewards or a guild leaderboard.';
-  } else if (q.includes('premium') || q.includes('event') || q.includes('power') || q.includes('reward')) {
-    response += '\n\nEVENT SAFETY\nCheck the official event page for the current entry fee, prize pool, eligibility, schedule and claim rules. Do not rely on old season figures or screenshots.';
-  } else {
-    response += '\n\nPRACTICAL NEXT STEP\nTell me which hero, Arena stage or premium event you are preparing for, and compare your own run notes against the official current rules.';
+SEASON CONTENT
+Season 6 introduces Reaper, new defense units and Arena, an enhanced PvE Survival mode. The official account has announced three premium events with seeded prize pools that can grow through player webshop spend. Verify current event rules, eligibility, entry costs and reward distributions in the official Fableborne documentation before participating.
+
+GUILD ROLE
+Oath of Dominion can still help members share builds, practice, compare runs and coordinate community activity. This is community support, not an official Fableborne guild competition.`;
+
+export default async function handler(req, res) {
+  if (req.method === 'OPTIONS') {
+    res.writeHead(204, { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' });
+    return res.end();
   }
-
-  return json({ response, source: 'season6-guild-brief', checkedAt: '2026-12-02' }, 200, cors);
-}
-
-function json(data, status, cors) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
-  });
+  if (req.method !== 'POST') {
+    res.writeHead(405, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ error: 'Method not allowed' }));
+  }
+  let body = req.body;
+  if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = {}; } }
+  const question = String(body?.question || body?.prompt || '').trim();
+  if (!question) {
+    res.writeHead(400, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ error: 'Add a Season 6 question.' }));
+  }
+  const q = question.toLowerCase();
+  let extra = 'NEXT STEP\nCheck the official Fableborne client and current documentation for the latest event state. Share your own run notes with the guild so members can compare results.';
+  if (q.includes('reaper') || q.includes('hero')) extra = 'REAPER PREPARATION\nTest Reaper in lower-risk runs, record ability timing and survivability, then compare against your current hero. Build recommendations should be validated in-game.';
+  else if (q.includes('arena') || q.includes('survival')) extra = 'ARENA PREPARATION\nTrack the stage reached, enemy types, damage taken and where a run becomes unsafe. Change one variable at a time when testing builds.';
+  else if (q.includes('guild') || q.includes('team')) extra = 'GUILD PLAN\nThere is no official Season 6 guild competition. Use the guild for practice, build reviews, route notes and accountability.';
+  else if (q.includes('premium') || q.includes('event') || q.includes('power') || q.includes('reward')) extra = 'EVENT SAFETY\nBefore entering, verify the live entry cost, prize pool, schedule, eligibility and reward claim rules in the official Fableborne app. Do not rely on old season figures.';
+  res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+  return res.end(JSON.stringify({
+    response: BRIEF + '\n\n' + extra,
+    mode: 'season-guide',
+    note: 'This is a rules-based guild guide, not a live AI assistant or live game-data feed.',
+    checkedAt: '2026-12-02'
+  }));
 }
